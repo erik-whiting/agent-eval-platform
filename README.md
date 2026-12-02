@@ -59,6 +59,29 @@ standard library and local platform code, and invokes curl for HTTP. These are i
 for RQ1/RQ2/RQ6. Route suggestions are logged for inspection and do not
 dispatch tools or retrieval through the platform runtime.
 
+## Compare live agent architectures
+
+Run the same multi-step RNA structure-selection question through ReAct,
+Plan-and-Execute and Dynamic DAG, using the same OpenAI chat model, inputs,
+tool descriptions and tool-call budget. Each run has a fresh gateway with
+caching disabled. The demo uses the existing base-pair scoring tool and a
+one-document synthetic lab knowledge base; it does not predict structures
+or claim experimental biological validity.
+
+```bash
+python -m pip install -e '.[integrations]' 'langchain-openai>=1,<2'
+# Set OPENAI_API_KEY in your shell before the live run.
+python examples/compare_architectures.py
+python examples/compare_architectures.py --architecture dynamic_dag
+python examples/compare_architectures.py --dry-run
+```
+
+Use `--model` to override the default `gpt-4o-mini`. The report prints the
+shared question, each architecture's answer, its decisions and actual tool
+calls. No performance metrics are collected by the demo. The dry run requires
+no API credentials or optional integrations. This example is separate from
+the offline CLI and evaluation harness.
+
 ## Included and working
 
 - Task/configuration loaders with basic validation and synthetic RNA/scope fixtures.
@@ -70,7 +93,7 @@ dispatch tools or retrieval through the platform runtime.
 
 ## Extension points, not implemented integrations
 
-LangGraph, Jev, MCP and LangSmith adapters deliberately raise NotImplementedError. Long-term memory is a protocol and store only; it is not connected to the runtime. This project does not yet include real LLM agents, remote tools, semantic caches, embeddings, expert scientific scoring, cost accounting for providers, statistical inference or a production domain guardrail. Unsupported configurations fail rather than silently run the offline baseline.
+LangGraph, Jev, MCP and LangSmith adapters deliberately raise NotImplementedError. Long-term memory is a protocol and store only; it is not connected to the runtime. The experimental LLM agents are available through the standalone comparison demo; the offline CLI does not yet run them. This project does not yet include remote tools, semantic caches, embeddings, expert scientific scoring, cost accounting for providers, statistical inference or a production domain guardrail. Unsupported configurations fail rather than silently run the offline baseline.
 
 Optional integration dependencies are suggestions, not a tested lockfile. Pin exact compatible versions when implementing adapters. Preserve the current baseline for regression checks.
 
